@@ -1,0 +1,21 @@
+name: CollectionHub
+options:
+  minimumXcodeGenVersion: 2.38.0
+targets:
+  CollectionHub:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - CollectionHubApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.collectionhub
+        INFOPLIST_FILE: CollectionHubApp/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_KEY_CFBundleDisplayName: CollectionHub
+        INFOPLIST_KEY_NSCameraUsageDescription: 用于扫描 ISBN、杂志编号和音乐条码
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies: []
+    preBuildScripts: []
+    postBuildScripts: []
