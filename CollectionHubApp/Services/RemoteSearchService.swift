@@ -1,7 +1,7 @@
 import Foundation
 import OSLog
 
-struct RemoteSearchService {
+struct RemoteSearchService: BookSearching {
     private let logger = Logger(subsystem: "CollectionHub", category: "DoubanCrawler")
     private let doubanDesktopUA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 
@@ -618,7 +618,8 @@ struct RemoteSearchService {
     }
 
     private func decodeHTML(_ value: String) -> String {
-        let stripped = value.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
+        let content = value.replacingOccurrences(of: #"(?is)<(style|script)\b[^>]*>.*?</\1\s*>"#, with: " ", options: .regularExpression)
+        let stripped = content.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
         return stripped
             .replacingOccurrences(of: "&nbsp;", with: " ")
             .replacingOccurrences(of: "&amp;", with: "&")

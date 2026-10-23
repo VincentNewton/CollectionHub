@@ -1,0 +1,2 @@
+#include "CloudKit.Base.xcconfig"
+COLLECTIONHUB_CLOUDKIT_ENVIRONMENT = Development

@@ -1,0 +1,6 @@
+// Copy to CloudKit.Base.xcconfig only after selecting an active paid developer team.
+// Container below is proposed from the existing bundle ID; it is NOT registered yet.
+DEVELOPMENT_TEAM = YOUR_PAID_TEAM_ID
+COLLECTIONHUB_ICLOUD_CONTAINER = iCloud.com.example.collectionhub
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_ENTITLEMENTS = Configuration/CloudKit/CollectionHub.entitlements

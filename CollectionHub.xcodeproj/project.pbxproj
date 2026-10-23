@@ -34,7 +34,7 @@
 		7E50871E771B94EA5CB68014 /* MusicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicView.swift; sourceTree = "<group>"; };
 		9893E1719987378E362EA606 /* RemoteSearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSearchService.swift; sourceTree = "<group>"; };
 		A53E79F3AF1BBCA7FD480EE5 /* CollectionViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionViewModels.swift; sourceTree = "<group>"; };
-		B2C67C17BD69CA30F6EF1613 /* CollectionHub.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CollectionHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2C67C17BD69CA30F6EF1613 /* CollectionHub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CollectionHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B8FBE90299CFAD9CD4425B51 /* DoubanAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoubanAuthManager.swift; sourceTree = "<group>"; };
 		C60B590B68ADCD17936B01E0 /* AuthorsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorsView.swift; sourceTree = "<group>"; };
 		CFF465595A0840F6FCB81D2A /* CollectionHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionHubApp.swift; sourceTree = "<group>"; };
@@ -197,8 +197,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = 2C5675CAE46B5F8794DB77DA /* Build configuration list for PBXProject "CollectionHub" */;
 			developmentRegion = en;
@@ -311,6 +309,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = U536VD94MA;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CollectionHubApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = CollectionHub;
@@ -331,6 +330,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = U536VD94MA;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CollectionHubApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = CollectionHub;

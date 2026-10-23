@@ -1,0 +1,13 @@
+# Optional XcodeGen overlay. Activate only after paid team/container registration.
+# Copy the three xcconfig examples to .xcconfig and fill CloudKit.Base.xcconfig first.
+# Generate from repository root:
+# xcodegen generate --spec Configuration/CloudKit/project.cloudkit.yml.example
+include:
+  - path: ../../project.yml
+    relativePaths: true
+projectRoot: ../..
+targets:
+  CollectionHub:
+    configFiles:
+      Debug: Configuration/CloudKit/CloudKit.Debug.xcconfig
+      Release: Configuration/CloudKit/CloudKit.Release.xcconfig
