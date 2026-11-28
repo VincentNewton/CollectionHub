@@ -5,43 +5,36 @@ struct RemoteSearchService: BookSearching {
     private let logger = Logger(subsystem: "CollectionHub", category: "DoubanCrawler")
     private let doubanDesktopUA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 
-    private let session: URLSession = {
-        let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 15
-        config.httpCookieStorage = HTTPCookieStorage.shared
-        config.httpShouldSetCookies = true
-        return URLSession(configuration: config)
-    }()
+    private let session: URLSession
 
-    init() {
-        DoubanAuthManager.restoreDoubanCookies()
+    init(session: URLSession? = nil) {
+        if let session { self.session = session }
+        else {
+            let config = URLSessionConfiguration.default
+            config.timeoutIntervalForRequest = 15
+            config.httpShouldSetCookies = false
+            self.session = URLSession(configuration: config)
+        }
     }
 
     func searchBook(byISBN rawISBN: String) async throws -> Book? {
         let isbn = normalizeISBN(rawISBN)
         guard !isbn.isEmpty else { return nil }
-
-        if let douban = try? await searchBookByDoubanISBN(isbn) {
-            return douban
-        }
-        if let openLibrary = try? await searchBookByOpenLibraryISBN(isbn) {
-            return openLibrary
-        }
-        return nil
+        return try await searchBookByDoubanISBN(isbn)
     }
 
-    // 模糊导入：豆瓣优先，OpenLibrary 作为补充
-    func searchBooksFuzzy(query: String, limit: Int = 20) async throws -> [BookSearchCandidate] {
+    func searchBooksPage(query: String, cursor: BookSearchCursor?) async throws -> BookSearchPage {
         let keyword = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !keyword.isEmpty else { return [] }
-
-        var merged: [BookSearchCandidate] = []
-        let douban = (try? await searchBooksByDouban(keyword: keyword, limit: limit)) ?? []
-        let openLibrary = (try? await searchBooksByOpenLibrary(keyword: keyword, limit: limit)) ?? []
-
-        merged.append(contentsOf: douban.map { BookSearchCandidate(book: $0, source: .douban) })
-        merged.append(contentsOf: openLibrary.map { BookSearchCandidate(book: $0, source: .openLiberary) })
-        return deduplicateCandidates(merged, maxCount: limit)
+        guard !keyword.isEmpty else { return BookSearchPage(candidates: [], nextCursor: nil) }
+        let start = max(0, cursor?.start ?? 0)
+        var fallback = cursor?.usesFallback ?? false
+        var page = try await fetchDoubanPage(keyword: keyword, start: start, fallback: fallback)
+        if cursor == nil && page.subjects.isEmpty {
+            fallback = true
+            page = try await fetchDoubanPage(keyword: keyword, start: 0, fallback: true)
+        }
+        let candidates = page.subjects.map { BookSearchCandidate(book: fallbackBook(from: $0), source: .douban) }
+        return BookSearchPage(candidates: candidates, nextCursor: page.nextStart.map { BookSearchCursor(start: $0, usesFallback: fallback) })
     }
 
     func fetchBookDetail(for candidate: BookSearchCandidate) async throws -> Book {
@@ -57,8 +50,6 @@ struct RemoteSearchService: BookSearching {
             )
             guard let detail else { return fallback }
             return mergeDoubanBook(detail: detail, fallback: fallback)
-        case .openLiberary:
-            return candidate.book
         }
     }
 
@@ -97,48 +88,25 @@ struct RemoteSearchService: BookSearching {
         )
     }
 
-    private func searchBookByOpenLibraryISBN(_ isbn: String) async throws -> Book? {
-        guard let url = URL(string: "https://openlibrary.org/isbn/\(isbn).json") else { return nil }
-        let (data, _) = try await session.data(from: url)
-        let dto = try JSONDecoder().decode(OpenLibraryBookDTO.self, from: data)
-        return Book(
-            id: nil,
-            isbn: isbn,
-            title: dto.title,
-            detailURL: "",
-            coverImageURL: dto.coverImageURL,
-            author: dto.authors?.compactMap { $0.name }.joined(separator: ", ") ?? "",
-            translator: "",
-            publisher: dto.publishers?.joined(separator: ", ") ?? "",
-            price: "",
-            pageCount: "",
-            publishDate: dto.publishDate ?? "",
-            publicationDate: dto.publishDate ?? "",
-            summary: dto.descriptionText,
-            authorBio: "",
-            tags: dto.subjects ?? []
-        )
-    }
-
     private func searchBookByDoubanISBN(_ isbn: String) async throws -> Book? {
-        let candidates = try await crawlDoubanSearchSummaries(keyword: isbn, limit: 8)
+        let candidates = try await searchBooksPage(query: isbn, cursor: nil).candidates
         for candidate in candidates {
-            let fallback = fallbackBook(from: candidate)
-            guard !candidate.url.isEmpty else { continue }
+            try Task.checkCancellation()
+            let fallback = candidate.book
+            guard !fallback.detailURL.isEmpty else { continue }
             do {
-                if let detail = try await fetchDoubanBookDetail(urlString: candidate.url, fallbackTitle: candidate.title) {
+                if let detail = try await fetchDoubanBookDetail(urlString: fallback.detailURL, fallbackTitle: fallback.title) {
                     let merged = mergeDoubanBook(detail: detail, fallback: fallback)
-                    if normalizeISBN(merged.isbn) == isbn {
-                        return merged
-                    }
+                    if normalizeISBN(merged.isbn) == isbn { return merged }
                 }
-            } catch {
-                logger.error("Douban ISBN detail fetch failed. subject=\(candidate.url, privacy: .public), error=\(error.localizedDescription, privacy: .public)")
+            } catch is CancellationError { throw CancellationError() }
+            catch {
+                logger.error("Douban ISBN detail fetch failed. subject=\(fallback.detailURL, privacy: .public), error=\(error.localizedDescription, privacy: .public)")
             }
         }
         if let first = candidates.first {
-            let fallback = fallbackBook(from: first)
-            if let detail = try? await fetchDoubanBookDetail(urlString: first.url, fallbackTitle: first.title) {
+            let fallback = first.book
+            if let detail = try? await fetchDoubanBookDetail(urlString: fallback.detailURL, fallbackTitle: fallback.title) {
                 return mergeDoubanBook(detail: detail, fallback: fallback)
             }
             return fallback
@@ -146,79 +114,33 @@ struct RemoteSearchService: BookSearching {
         return nil
     }
 
-    private func searchBooksByDouban(keyword: String, limit: Int) async throws -> [Book] {
-        let subjects = try await crawlDoubanSearchSummaries(keyword: keyword, limit: limit)
-        return subjects.map(fallbackBook(from:))
-    }
-
-    private func searchBooksByOpenLibrary(keyword: String, limit: Int) async throws -> [Book] {
-        let q = keyword.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? keyword
-        guard let url = URL(string: "https://openlibrary.org/search.json?q=\(q)&limit=\(limit)") else { return [] }
-        let (data, _) = try await session.data(from: url)
-        let dto = try JSONDecoder().decode(OpenLibrarySearchResponse.self, from: data)
-        return dto.docs.map {
-            Book(
-                id: nil,
-                isbn: $0.isbn?.first ?? "",
-                title: $0.title ?? "",
-                detailURL: "",
-                coverImageURL: $0.coverImageURL,
-                author: $0.authorName?.joined(separator: ", ") ?? "",
-                translator: "",
-                publisher: $0.publisher?.first ?? "",
-                price: "",
-                pageCount: "",
-                publishDate: $0.firstPublishYear.map(String.init) ?? "",
-                publicationDate: "",
-                summary: "",
-                authorBio: "",
-                tags: $0.subject?.prefix(8).map { $0 } ?? []
-            )
-        }.filter { !$0.title.isEmpty }
-    }
-
-    // subject_search 列表抓取（不请求 subject 详情）
-    private func crawlDoubanSearchSummaries(keyword: String, limit: Int) async throws -> [DoubanSearchSubject] {
-        let q = keyword.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? keyword
-        guard let primaryURL = URL(string: "https://search.douban.com/book/subject_search?search_text=\(q)&cat=1001") else {
-            return []
-        }
-
-        let doubanCookies = (HTTPCookieStorage.shared.cookies ?? []).filter { $0.domain.contains("douban.com") }
-        let cookieNames = doubanCookies.map { $0.name }.sorted().joined(separator: ",")
-        logger.info("Douban cookie count=\(doubanCookies.count), names=\(cookieNames, privacy: .public)")
-
-        var subjects = try await fetchDoubanSubjects(url: primaryURL, cookies: doubanCookies, limit: limit)
-        if subjects.isEmpty, let backupURL = URL(string: "https://www.douban.com/search?cat=1001&q=\(q)") {
-            logger.error("Primary douban search empty. Fallback URL=\(backupURL.absoluteString, privacy: .public)")
-            subjects = try await fetchDoubanSubjects(url: backupURL, cookies: doubanCookies, limit: limit)
-        }
-
-        if subjects.isEmpty {
-            logger.error("Douban crawl empty result. keyword=\(keyword, privacy: .public), primary=\(primaryURL.absoluteString, privacy: .public)")
-            return []
-        }
-
-        return Array(subjects.prefix(limit))
-    }
-
-    private func fetchDoubanSubjects(url: URL, cookies: [HTTPCookie], limit: Int) async throws -> [DoubanSearchSubject] {
+    private func fetchDoubanPage(keyword: String, start: Int, fallback: Bool) async throws -> (subjects: [DoubanSearchSubject], nextStart: Int?) {
+        var components = URLComponents(string: fallback ? "https://www.douban.com/search" : "https://search.douban.com/book/subject_search")!
+        components.queryItems = [URLQueryItem(name: fallback ? "q" : "search_text", value: keyword), URLQueryItem(name: "cat", value: "1001"), URLQueryItem(name: "start", value: String(start))]
+        guard let url = components.url else { throw URLError(.badURL) }
         var request = URLRequest(url: url)
         request.setValue(doubanDesktopUA, forHTTPHeaderField: "User-Agent")
         request.setValue("https://www.douban.com/", forHTTPHeaderField: "Referer")
-        request.httpShouldHandleCookies = true
-        if let cookieHeader = HTTPCookie.requestHeaderFields(with: cookies)["Cookie"], !cookieHeader.isEmpty {
-            request.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
+        request.httpShouldHandleCookies = false
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw DoubanSearchError.requestFailed
         }
-
-        let (data, _) = try await session.data(for: request)
         let html = String(data: data, encoding: .utf8) ?? ""
-        let subjects = parseDoubanSearchSubjects(html, limit: limit)
-        if subjects.isEmpty {
-            logger.error("Douban subject parse empty. url=\(url.absoluteString, privacy: .public)")
-            logger.error("Douban subject parse html snippet=\(String(html.prefix(600)), privacy: .public)")
+        if http.url?.host == "sec.douban.com" || html.contains("异常请求") || html.contains("检测到有异常请求") || html.contains("captcha_image") {
+            throw DoubanSearchError.verificationRequired
         }
-        return subjects
+        let subjects = parseDoubanSearchSubjects(html, limit: Int.max)
+        guard !subjects.isEmpty else { return ([], nil) }
+        // Follow the server's next offset when available. Some rendered search
+        // pages omit pagination anchors; in that case probe the next full page.
+        let nextBlock = firstMatch(in: html, pattern: #"(?is)<(?:span|div)[^>]*class=['"][^'"]*\bnext\b[^'"]*['"][^>]*>(.*?)</(?:span|div)>"#)
+        let nextHref = firstMatch(in: nextBlock, pattern: #"(?is)href=['"]([^'"]+)['"]"#)
+        let nextURL = URL(string: decodeHTML(nextHref), relativeTo: url)?.absoluteURL
+        let explicitStart = nextURL.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: true)?.queryItems?.first { $0.name == "start" }?.value }.flatMap(Int.init)
+        if let explicitStart, explicitStart > start { return (subjects, explicitStart) }
+        let pageSize = fallback ? 20 : 15
+        return (subjects, subjects.count >= pageSize ? start + pageSize : nil)
     }
 
     private func parseDoubanSearchSubjects(_ html: String, limit: Int) -> [DoubanSearchSubject] {
@@ -347,7 +269,6 @@ struct RemoteSearchService: BookSearching {
             publishDate: parsed.publishDate,
             publicationDate: parsed.publicationDate,
             summary: subject.abstract,
-            authorBio: "",
             tags: []
         )
     }
@@ -370,7 +291,6 @@ struct RemoteSearchService: BookSearching {
             publishDate: pick(detail.publishDate, fallback.publishDate),
             publicationDate: pick(detail.publicationDate, fallback.publicationDate),
             summary: pick(detail.summary, fallback.summary),
-            authorBio: pick(detail.authorBio, fallback.authorBio),
             tags: detail.tags.isEmpty ? fallback.tags : detail.tags
         )
     }
@@ -401,15 +321,11 @@ struct RemoteSearchService: BookSearching {
 
     private func fetchDoubanBookDetail(urlString: String, fallbackTitle: String) async throws -> Book? {
         guard let url = URL(string: urlString) else { return nil }
-        let cookies = (HTTPCookieStorage.shared.cookies ?? []).filter { $0.domain.contains("douban.com") }
 
         var request = URLRequest(url: url)
         request.setValue(doubanDesktopUA, forHTTPHeaderField: "User-Agent")
         request.setValue("https://www.douban.com/", forHTTPHeaderField: "Referer")
-        request.httpShouldHandleCookies = true
-        if let cookieHeader = HTTPCookie.requestHeaderFields(with: cookies)["Cookie"], !cookieHeader.isEmpty {
-            request.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
-        }
+        request.httpShouldHandleCookies = false
 
         let (data, _) = try await session.data(for: request)
         var html = String(data: data, encoding: .utf8) ?? ""
@@ -418,10 +334,7 @@ struct RemoteSearchService: BookSearching {
             var desktopRetry = URLRequest(url: url)
             desktopRetry.setValue(doubanDesktopUA, forHTTPHeaderField: "User-Agent")
             desktopRetry.setValue("https://www.douban.com/", forHTTPHeaderField: "Referer")
-            desktopRetry.httpShouldHandleCookies = true
-            if let cookieHeader = HTTPCookie.requestHeaderFields(with: cookies)["Cookie"], !cookieHeader.isEmpty {
-                desktopRetry.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
-            }
+            desktopRetry.httpShouldHandleCookies = false
             let (retryData, _) = try await session.data(for: desktopRetry)
             html = String(data: retryData, encoding: .utf8) ?? html
         }
@@ -452,7 +365,6 @@ struct RemoteSearchService: BookSearching {
             publishDate: publishDate,
             publicationDate: publicationDate.isEmpty ? publishDate : publicationDate,
             summary: summary,
-            authorBio: "",
             tags: []
         )
     }
@@ -497,6 +409,14 @@ struct RemoteSearchService: BookSearching {
     private func parseDoubanInfoField(in html: String, labels: [String]) -> String {
         let infoBlock = extractDoubanInfoBlock(from: html)
         if !infoBlock.isEmpty {
+            if labels.contains("作者") || labels.contains("译者") {
+                for label in labels {
+                    let escaped = NSRegularExpression.escapedPattern(for: label)
+                    let block = firstMatch(in: infoBlock, pattern: "<span[^>]*>\\s*\(escaped)\\s*[:：]?\\s*</span>([\\s\\S]*?)(?:<br\\s*/?>|$)")
+                    let names = matches(in: block, pattern: "<a\\b[^>]*>[\\s\\S]*?</a>").map(decodeHTML).filter { !$0.isEmpty }
+                    if names.count > 1 { return names.joined(separator: " / ") }
+                }
+            }
             for label in labels {
                 if let lineValue = parseDoubanInfoFieldByLine(in: infoBlock, label: label), !lineValue.isEmpty {
                     return lineValue
@@ -631,47 +551,6 @@ struct RemoteSearchService: BookSearching {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private func deduplicateBooks(_ books: [Book], maxCount: Int) -> [Book] {
-        var seen: Set<String> = []
-        var result: [Book] = []
-        for book in books {
-            let key = uniqueBookKey(book)
-            guard !key.isEmpty, !seen.contains(key) else { continue }
-            seen.insert(key)
-            result.append(book)
-            if result.count >= maxCount {
-                break
-            }
-        }
-        return result
-    }
-
-    private func deduplicateCandidates(_ candidates: [BookSearchCandidate], maxCount: Int) -> [BookSearchCandidate] {
-        var seen: Set<String> = []
-        var result: [BookSearchCandidate] = []
-        for candidate in candidates {
-            let key = uniqueBookKey(candidate.book)
-            guard !key.isEmpty, !seen.contains(key) else { continue }
-            seen.insert(key)
-            result.append(candidate)
-            if result.count >= maxCount {
-                break
-            }
-        }
-        return result
-    }
-
-    private func uniqueBookKey(_ book: Book) -> String {
-        let isbn = normalizeISBN(book.isbn)
-        if !isbn.isEmpty {
-            return "isbn:\(isbn)"
-        }
-        let text = "\(book.title)|\(book.author)|\(book.publisher)"
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-        return text.isEmpty ? "" : "meta:\(text)"
-    }
-
     private func normalizeISBN(_ raw: String) -> String {
         raw.replacingOccurrences(of: "-", with: "")
             .replacingOccurrences(of: " ", with: "")
@@ -684,91 +563,6 @@ private struct DoubanSearchSubject {
     let title: String
     let coverImageURL: String
     let abstract: String
-}
-
-private struct OpenLibraryBookDTO: Decodable {
-    struct AuthorRef: Decodable {
-        let key: String?
-        let name: String?
-    }
-
-    enum Description: Decodable {
-        case text(String)
-        case object(Value)
-
-        struct Value: Decodable {
-            let value: String?
-        }
-
-        init(from decoder: Decoder) throws {
-            let container = try decoder.singleValueContainer()
-            if let text = try? container.decode(String.self) {
-                self = .text(text)
-                return
-            }
-            self = .object(try container.decode(Value.self))
-        }
-    }
-
-    let title: String
-    let authors: [AuthorRef]?
-    let publishers: [String]?
-    let publishDate: String?
-    let subjects: [String]?
-    let description: Description?
-    let covers: [Int]?
-
-    var descriptionText: String {
-        switch description {
-        case .text(let value): return value
-        case .object(let value): return value.value ?? ""
-        case .none: return ""
-        }
-    }
-
-    var coverImageURL: String {
-        guard let id = covers?.first else { return "" }
-        return "https://covers.openlibrary.org/b/id/\(id)-L.jpg"
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case title
-        case authors
-        case publishers
-        case publishDate = "publish_date"
-        case subjects
-        case description
-        case covers
-    }
-}
-
-private struct OpenLibrarySearchResponse: Decodable {
-    struct Doc: Decodable {
-        let title: String?
-        let authorName: [String]?
-        let publisher: [String]?
-        let firstPublishYear: Int?
-        let subject: [String]?
-        let isbn: [String]?
-        let coverI: Int?
-
-        var coverImageURL: String {
-            guard let coverI else { return "" }
-            return "https://covers.openlibrary.org/b/id/\(coverI)-L.jpg"
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case title
-            case authorName = "author_name"
-            case publisher
-            case firstPublishYear = "first_publish_year"
-            case subject
-            case isbn
-            case coverI = "cover_i"
-        }
-    }
-
-    let docs: [Doc]
 }
 
 private struct CrossrefJournalResponse: Decodable {
@@ -822,4 +616,14 @@ private struct MusicBrainzReleaseResponse: Decodable {
     }
 
     let releases: [Release]
+}
+
+private enum DoubanSearchError: LocalizedError {
+    case requestFailed, verificationRequired
+    var errorDescription: String? {
+        switch self {
+        case .requestFailed: return "豆瓣请求失败，请稍后重试。"
+        case .verificationRequired: return "豆瓣触发了访问验证，请稍后重试。"
+        }
+    }
 }

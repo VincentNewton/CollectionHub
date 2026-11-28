@@ -7,27 +7,52 @@ struct AuthorLibraryRow: View {
         HStack(alignment: .top, spacing: 16) {
             AuthorMonogram(name: entry.author.name, size: 58)
             VStack(alignment: .leading, spacing: 7) {
-                HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(entry.author.name).font(.system(.headline, design: .serif)).foregroundStyle(.primary)
+                    if !entry.works.isEmpty {
+                        roleBadge("作者")
+                    }
+                    if !entry.translations.isEmpty {
+                        roleBadge("译者")
+                    }
                     Spacer(minLength: 6)
                     Text("\(entry.books.count) 本").font(.caption).foregroundStyle(LibraryStyle.accent)
                 }
-                Text([entry.author.country, entry.author.era, entry.author.originalName].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                let subtitle = [entry.author.country, entry.author.era, entry.author.originalName]
+                    .filter { !$0.isEmpty }
+                    .joined(separator: " · ")
+                if !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                }
                 if !entry.author.biography.isEmpty {
                     Text(entry.author.biography).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 }
-                rolePreview("作品", books: entry.works)
-                rolePreview("译著", books: entry.translations)
+                if !entry.works.isEmpty {
+                    rolePreview("作品", books: entry.works)
+                }
+                if !entry.translations.isEmpty {
+                    rolePreview("译著", books: entry.translations)
+                }
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
+    }
+
+    private func roleBadge(_ title: String) -> some View {
+        Text(title)
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(LibraryStyle.accent)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(LibraryStyle.accent.opacity(0.12), in: Capsule())
+            .fixedSize()
     }
 
     private func rolePreview(_ title: String, books: [Book]) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             Text("\(title) · \(books.count) 本").font(.caption.weight(.medium)).foregroundStyle(LibraryStyle.accent)
-            Text(books.isEmpty ? "暂无\(title)" : books.prefix(3).map(\.title).joined(separator: " / "))
+            Text(books.prefix(3).map(\.title).joined(separator: " / "))
                 .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
         }
     }
@@ -143,7 +168,7 @@ struct AuthorDetailView: View {
             } else {
                 ForEach(books) { book in
                     Button { sheet = .book(book) } label: {
-                        BookLibraryRow(book: book, showsTranslator: role == .translator)
+                        BookLibraryRow(book: book)
                     }.buttonStyle(.plain)
                 }
             }
@@ -166,7 +191,7 @@ struct AuthorDetailView: View {
     }
 }
 
-private struct AuthorEditorSheet: View {
+struct AuthorEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State var initialAuthor: Author
     let onSave: (Author) -> Void
@@ -176,10 +201,13 @@ private struct AuthorEditorSheet: View {
         NavigationStack {
             Form {
                 Section("作者资料") {
-                    field("姓名", text: $initialAuthor.name)
-                    field("原语言名", text: $initialAuthor.originalName)
-                    field("国别", text: $initialAuthor.country)
-                    field("时代／朝代", text: $initialAuthor.era)
+                    field("中文名", text: $initialAuthor.name)
+                    field("原名", text: $initialAuthor.originalName)
+                    enumPicker("国别", selection: $initialAuthor.country, values: AuthorCountry.allCases.map(\.rawValue))
+                    let eraOptions = AuthorEra.options(for: initialAuthor.country).map(\.rawValue)
+                    if !eraOptions.isEmpty {
+                        enumPicker("时代／朝代", selection: $initialAuthor.era, values: eraOptions)
+                    }
                 }
                 Section("生平与简介") {
                     TextField("介绍这位作者……", text: $initialAuthor.biography, axis: .vertical).lineLimit(5...12)
@@ -190,12 +218,20 @@ private struct AuthorEditorSheet: View {
             }
             .scrollContentBackground(.hidden).background(LibraryStyle.background)
             .navigationTitle("编辑作者").navigationBarTitleDisplayMode(.inline)
+            .onChange(of: initialAuthor.country) { _, country in
+                let validEras = AuthorEra.options(for: country).map(\.rawValue)
+                if !validEras.contains(initialAuthor.era) { initialAuthor.era = "" }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
                         initialAuthor.name = initialAuthor.name.trimmingCharacters(in: .whitespacesAndNewlines)
                         initialAuthor.country = AuthorIdentity.normalizeCountry(initialAuthor.country)
+                        if initialAuthor.country == AuthorCountry.china.rawValue,
+                           initialAuthor.originalName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            initialAuthor.originalName = initialAuthor.name
+                        }
                         if let id = DatabaseManager.shared.upsertAuthor(initialAuthor) {
                             initialAuthor.id = id
                             onSave(initialAuthor)
@@ -214,6 +250,16 @@ private struct AuthorEditorSheet: View {
 
     private func field(_ title: String, text: Binding<String>) -> some View {
         LabeledContent { TextField("选填", text: text).multilineTextAlignment(.trailing) } label: { Text(title).foregroundStyle(.secondary) }
+    }
+
+    private func enumPicker(_ label: String, selection: Binding<String>, values: [String]) -> some View {
+        Picker(label, selection: selection) {
+            Text("未设置").tag("")
+            if !selection.wrappedValue.isEmpty, !values.contains(selection.wrappedValue) {
+                Text(selection.wrappedValue).tag(selection.wrappedValue)
+            }
+            ForEach(values, id: \.self) { Text(LocalizedStringKey($0)).tag($0) }
+        }
     }
 }
 

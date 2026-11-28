@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "sourceType": "json-file",
+  "storage": {
+    "provider": "user-selected",
+    "preferredRelativePath": "CollectionHub"
+  },
+  "collections": [
+    {
+      "name": "books",
+      "identityFields": ["isbn"],
+      "fallbackIdentityFields": ["title", "publisher", "publicationDate"]
+    },
+    {
+      "name": "magazines",
+      "identityFields": ["serialNumber"]
+    },
+    {
+      "name": "music",
+      "identityFields": ["uniqueCode"]
+    },
+    {
+      "name": "authors",
+      "identityFields": ["name"]
+    }
+  ]
+}

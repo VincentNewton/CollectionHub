@@ -4,6 +4,13 @@ import Foundation
 @main
 struct AuthorIdentityTests {
     static func main() {
+        precondition(AuthorCountry.allCases.count >= 100)
+        precondition(AuthorCountry.allCases.contains(.colombia))
+        precondition(AuthorEra.options(for: "中国").contains(.tang))
+        precondition(AuthorEra.options(for: "意大利").contains(.classical))
+        precondition(AuthorEra.options(for: "意大利").contains(.renaissance))
+        precondition(AuthorEra.options(for: "日本") == [.ancient, .modernContemporary])
+        precondition(AuthorEra.options(for: "哥伦比亚").isEmpty)
         var cases: [(String, String, String, String)] = [
             ("【英】奥威尔", "奥威尔", "英国", ""),
             ("【宋】王安石", "王安石", "中国", "宋"),

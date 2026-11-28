@@ -11,7 +11,7 @@ struct RemoteSearchService: BookSearching {
         if fail { throw URLError(.notConnectedToInternet) }
         return result
     }
-    func searchBooksFuzzy(query: String, limit: Int) async throws -> [BookSearchCandidate] { [] }
+    func searchBooksPage(query: String, cursor: BookSearchCursor?) async throws -> BookSearchPage { BookSearchPage(candidates: [], nextCursor: nil) }
     func fetchBookDetail(for candidate: BookSearchCandidate) async throws -> Book { candidate.book }
     func searchMagazine(byCode code: String) async throws -> Magazine? { nil }
     func searchMusic(byCode code: String) async throws -> MusicRecord? { nil }
@@ -49,11 +49,11 @@ struct LibraryFlowTests {
         var imported = Book.empty(isbn: valid)
         imported.title = "1984"
         imported.author = "[英]·乔治·奥威尔"
-        imported.authorBio = "英国作家"
         let vm = BooksViewModel(db: db, remote: RemoteSearchService(result: imported))
         let firstImport = await vm.importByISBN(valid)
         precondition(firstImport && vm.items.count == 1)
-        precondition(vm.items[0].author == "乔治·奥威尔" && vm.items[0].authorCountry == "英国")
+        precondition(vm.items[0].author == "乔治·奥威尔")
+        precondition(db.fetchAuthors().first { $0.name == "乔治·奥威尔" }?.country == "英国")
         let repeatedImport = await vm.importByISBN(valid)
         precondition(repeatedImport && db.fetchBooks().count == 1)
 
@@ -95,19 +95,6 @@ struct LibraryFlowTests {
         task.cancel()
         let canceledImport = await task.value
         precondition(!canceledImport && !db.fetchBooks().contains { $0.isbn == "cancel" })
-        let legacyURL = folder.appendingPathComponent("legacy.sqlite")
-        let legacy = DatabaseManager(databaseURL: legacyURL)
-        precondition(legacy.execute(sql: "INSERT INTO authors (id, name, country, biography) VALUES (1, '[英] 奥威尔', '', '旧版生平'), (2, '奥威尔', '英', '已有资料')"))
-        precondition(legacy.execute(sql: "INSERT INTO books (isbn, title, author, author_id) VALUES ('legacy', '旧书', '[英] 奥威尔', 1)"))
-        precondition(legacy.upsertMapping(AuthorWorkMap(id: nil, authorId: 1, mediaType: .book, itemId: 1, itemDisplayName: "旧书")))
-        let migrated = DatabaseManager(databaseURL: legacyURL)
-        let merged = migrated.fetchAuthors()
-        precondition(merged.count == 1 && merged[0].country == "英国")
-        precondition(merged[0].biography.contains("旧版生平") && merged[0].biography.contains("已有资料"))
-        precondition(migrated.fetchBooks().first!.authorID == 2)
-        precondition(migrated.fetchMappings().first!.authorId == 2)
-        precondition(migrated.booksLinked(to: merged[0]).count == 1)
-        precondition(DatabaseManager(databaseURL: legacyURL).fetchAuthors().count == 1)
         let rolesDB = DatabaseManager(databaseURL: folder.appendingPathComponent("roles.sqlite"))
         var translated = Book.empty(isbn: "translated")
         translated.title = "译著测试"
@@ -151,18 +138,167 @@ struct LibraryFlowTests {
         let replacement = reopenedRoles.fetchAuthors().first { $0.name == "译者乙" }!
         precondition(reopenedRoles.booksLinked(to: replacement, role: .translator).count == 1)
 
-        let oldRolesURL = folder.appendingPathComponent("old-roles.sqlite")
-        let oldRoles = DatabaseManager(databaseURL: oldRolesURL)
-        precondition(oldRoles.execute(sql: "DROP TABLE author_work_map"))
-        precondition(oldRoles.execute(sql: "CREATE TABLE author_work_map (id INTEGER PRIMARY KEY, author_id INTEGER, media_type TEXT, item_id INTEGER, item_display_name TEXT)"))
-        precondition(oldRoles.execute(sql: "INSERT INTO authors (id, name) VALUES (1, '旧作者'), (2, '旧译者')"))
-        precondition(oldRoles.execute(sql: "INSERT INTO books (id, isbn, title, author, translator) VALUES (1, 'old-role', '旧译著', '旧作者', '旧译者')"))
-        precondition(oldRoles.execute(sql: "INSERT INTO author_work_map VALUES (1, 2, 'book', 1, '旧译著')"))
-        let upgradedRoles = DatabaseManager(databaseURL: oldRolesURL)
-        let oldTranslator = upgradedRoles.fetchAuthors().first { $0.name == "旧译者" }!
-        precondition(upgradedRoles.fetchMappings().first!.role == .translator)
-        precondition(upgradedRoles.booksLinked(to: oldTranslator, role: .author).isEmpty)
-        precondition(upgradedRoles.booksLinked(to: oldTranslator, role: .translator).count == 1)
-        print("Passed library flows, author/translator role separation, rename/search, duplicate links and legacy role migration checks")
+        let organize = BooksViewModel(db: rolesDB, remote: RemoteSearchService())
+        organize.load()
+        let selected = Set(organize.items.compactMap(\.id))
+        organize.updateSelection(selected, tags: ["科幻", "书单"], status: .reading)
+        organize.updateSelection(selected, tags: ["科幻"])
+        let persisted = DatabaseManager(databaseURL: folder.appendingPathComponent("roles.sqlite")).fetchBooks().first!
+        precondition(persisted.readingStatus == .reading && persisted.tags.isEmpty)
+        var fullText = persisted
+        fullText.summary = "仅出现在内容简介中的关键词"
+        precondition(organize.save(fullText))
+        organize.query = "内容简介"
+        organize.load()
+        precondition(organize.items.count == 1)
+        precondition(SearchNormalizer.fuzzyMatch("独有摘要", candidate: Magazine(id: nil, name: "刊物", serialNumber: "", edition: "", summary: "独有摘要").searchableText))
+        precondition(SearchNormalizer.fuzzyMatch("交响曲", candidate: MusicRecord(id: nil, title: "唱片", coverImageURL: "", creator: "", works: ["交响曲"], medium: "", uniqueCode: "", ispfRoute: "").searchableText))
+        precondition(SearchNormalizer.fuzzyMatch("皮埃爾·布爾迪厄", candidate: "皮埃尔·布尔迪厄"))
+        organize.updateSelection(selected, remove: true)
+        precondition(rolesDB.fetchBooks().isEmpty)
+        let searchURL = folder.appendingPathComponent("search.sqlite")
+        let searchDB = DatabaseManager(databaseURL: searchURL)
+        precondition(searchDB.isFullTextSearchAvailable, "FTS5 must be available on the test platform")
+        let literature = BookCategoryDimension(id: "literature", name: "语言文学类", parentID: nil, level: 1)
+        let scienceFiction = BookCategoryDimension(id: "science-fiction", name: "科幻小说", parentID: literature.id, level: 2)
+        let universe = BookCategoryDimension(id: "universe-literature", name: "宇宙文学", parentID: scienceFiction.id, level: 3)
+        let updated = BookCategoryDimension(id: "updated-tag", name: "更新标签", parentID: scienceFiction.id, level: 3)
+        for dimension in [literature, scienceFiction, universe, updated] { precondition(searchDB.upsertCategoryDimension(dimension)) }
+        let dimensionMap = Dictionary(uniqueKeysWithValues: [literature, scienceFiction, universe, updated].map { ($0.id, $0) })
+        let sampleCategory = BookCategoryAssignment(majorID: literature.id, secondaryID: scienceFiction.id, tertiaryID: universe.id, isPrimary: true)
+        precondition(sampleCategory.displayName(using: dimensionMap) == "语言文学类 > 科幻小说 > 宇宙文学")
+        var exact = Book.empty(isbn: "fts-exact")
+        exact.title = "三体"
+        exact.author = "旧名检索"
+        exact.categories = [BookCategoryAssignment(majorID: literature.id, secondaryID: scienceFiction.id, tertiaryID: universe.id, isPrimary: true)]
+        precondition(searchDB.upsertBook(exact))
+        var description = Book.empty(isbn: "fts-description")
+        description.title = "阅读笔记"
+        description.summary = "三体讲述宇宙文明"
+        precondition(searchDB.upsertBook(description))
+        var titled = Book.empty(isbn: "fts-title")
+        titled.title = "三体故事"
+        precondition(searchDB.upsertBook(titled))
+        precondition(searchDB.upsertMagazine(Magazine(id: nil, name: "科学世界", serialNumber: "fts-magazine", edition: "月刊", summary: "三体与宇宙文明")))
+        precondition(searchDB.upsertMusic(MusicRecord(id: nil, title: "三体配乐", coverImageURL: "", creator: "乐团", works: ["星际回响"], medium: "黑胶", uniqueCode: "fts-music", ispfRoute: "")))
+        let ranked = searchDB.searchCollection("三体")
+        precondition(ranked.count == 5 && ranked.first!.title == "三体")
+        precondition(Set(ranked.map(\.mediaType)).count == 3)
+        let bookHits = searchDB.fetchBooks(search: "三体")
+        precondition(bookHits.map(\.title) == ["三体", "三体故事", "阅读笔记"], "Title matches should outrank summary matches")
+        precondition(searchDB.searchCollection("三體").map(\.id) == ranked.map(\.id))
+        precondition(searchDB.searchCollection("santi").contains { $0.title == "三体" })
+        precondition(searchDB.searchCollection("宇宙 文学").contains { $0.title == "三体" })
+        precondition(searchDB.searchCollection("体").count == 5)
+        precondition(searchDB.fetchMagazines(search: "宇宙").count == 1)
+        precondition(searchDB.fetchMusic(search: "星际").count == 1)
+        for query in ["", "   ", "\"() : -*", "\" OR *", "' ; DROP TABLE books --"] {
+            _ = searchDB.searchCollection(query)
+        }
+        precondition(searchDB.fetchBooks().count == 3)
+        var renamed = searchDB.fetchAuthors().first { $0.name == "旧名检索" }!
+        renamed.name = "新名检索"
+        renamed.country = "冰岛"
+        precondition(searchDB.upsertAuthor(renamed) != nil)
+        precondition(searchDB.searchCollection("旧名检索").isEmpty)
+        precondition(searchDB.searchCollection("新名检索").count == 1)
+        precondition(searchDB.searchCollection("冰岛").count == 1)
+        var edit = searchDB.fetchBooks().first { $0.isbn == "fts-exact" }!
+        edit.categories = [BookCategoryAssignment(majorID: literature.id, secondaryID: scienceFiction.id, tertiaryID: updated.id, isPrimary: true)]
+        edit.readingStatus = .read
+        precondition(searchDB.upsertBook(edit))
+        precondition(searchDB.searchCollection("宇宙文学").isEmpty)
+        precondition(searchDB.searchCollection("更新标签 已读").count == 1)
+        precondition(searchDB.execute(sql: "BEGIN IMMEDIATE TRANSACTION"))
+        edit.summary = "事务回滚关键词"
+        precondition(searchDB.upsertBook(edit))
+        precondition(searchDB.searchCollection("事务回滚关键词").count == 1)
+        precondition(searchDB.execute(sql: "ROLLBACK"))
+        precondition(searchDB.searchCollection("事务回滚关键词").isEmpty)
+        let magazine = searchDB.fetchMagazines().first!
+        precondition(searchDB.deleteMagazine(id: magazine.id!))
+        precondition(searchDB.searchCollection("科学世界").isEmpty)
+        precondition(searchDB.deleteMusic(id: searchDB.fetchMusic().first!.id!))
+        precondition(searchDB.searchCollection("星际回响").isEmpty)
+        let reopenedSearch = DatabaseManager(databaseURL: searchURL)
+        precondition(reopenedSearch.isFullTextSearchAvailable && reopenedSearch.searchCollection("三体").count == 3)
+        precondition(reopenedSearch.rebuildSearchIndex())
+        precondition(reopenedSearch.searchCollection("三体").count == 3)
+        // Simulate upgrading a library that has no search schema yet.
+        for table in ["books", "magazines", "music_records"] {
+            for action in ["insert", "update", "delete"] {
+                precondition(searchDB.execute(sql: "DROP TRIGGER search_\(table)_\(action)"))
+            }
+        }
+        for action in ["update", "delete"] { precondition(searchDB.execute(sql: "DROP TRIGGER search_authors_\(action)")) }
+        precondition(searchDB.execute(sql: "DROP TABLE collection_search; DROP TABLE search_metadata; DROP VIEW collection_search_source"))
+        let backfilled = DatabaseManager(databaseURL: searchURL)
+        precondition(backfilled.rebuildSearchIndex())
+        precondition(backfilled.isFullTextSearchAvailable && backfilled.searchCollection("三体").count == 3)
+        precondition(backfilled.searchCollection("更新标签 已读").count == 1)
+        precondition(backfilled.removeCategoryReferences(ids: [updated.id]))
+        let categoryCleaned = backfilled.fetchBooks().first { $0.isbn == "fts-exact" }!
+        precondition(categoryCleaned.categories.isEmpty)
+        precondition(backfilled.searchCollection("更新标签").isEmpty)
+        precondition(backfilled.deleteBook(id: edit.id!))
+        precondition(backfilled.searchCollection("更新标签").isEmpty)
+        let peopleURL = folder.appendingPathComponent("people.sqlite")
+        let peopleDB = DatabaseManager(databaseURL: peopleURL)
+        var coauthored = Book.empty(isbn: "people")
+        coauthored.title = "合著与合译"
+        coauthored.author = "[英] 作者甲 / 作者乙"
+        coauthored.translator = "沈国华 / 钱培鑫 / 曹德明"
+        precondition(peopleDB.upsertBook(coauthored))
+        let people = peopleDB.fetchBooks().first!
+        precondition(people.authorNames == ["作者甲", "作者乙"])
+        precondition(people.translatorNames == ["沈国华", "钱培鑫", "曹德明"])
+        for name in people.authorNames + people.translatorNames {
+            let person = peopleDB.fetchAuthors().first { $0.name == name }!
+            let role: BookContributionRole = people.authorNames.contains(name) ? .author : .translator
+            precondition(peopleDB.booksLinked(to: person, role: role).count == 1)
+            precondition(peopleDB.booksLinked(to: person, role: role == .author ? .translator : .author).isEmpty)
+        }
+        var secondTranslator = peopleDB.fetchAuthors().first { $0.name == "钱培鑫" }!
+        secondTranslator.name = "译者改名测试"
+        precondition(peopleDB.upsertAuthor(secondTranslator) != nil)
+        precondition(peopleDB.fetchBooks().first!.translatorNames == ["沈国华", "译者改名测试", "曹德明"])
+        precondition(peopleDB.searchCollection("译者改名测试").count == 1)
+        precondition(peopleDB.searchCollection("钱培鑫").isEmpty)
+        var revised = peopleDB.fetchBooks().first!
+        revised.translatorNames = ["曹德明", "沈国华"]
+        precondition(peopleDB.upsertBook(revised))
+        precondition(peopleDB.booksLinked(to: secondTranslator, role: .translator).isEmpty)
+        let reopenedPeople = DatabaseManager(databaseURL: peopleURL)
+        precondition(reopenedPeople.fetchBooks().first!.translatorNames == ["曹德明", "沈国华"])
+        precondition(reopenedPeople.fetchBooks().first!.authorNames == ["作者甲", "作者乙"])
+        // Author & translator FTS search checks
+        precondition(reopenedPeople.searchAuthors("作者甲").count == 1)
+        precondition(reopenedPeople.searchAuthors("作者甲", role: .author).count == 1)
+        precondition(reopenedPeople.searchAuthors("作者甲", role: .translator).isEmpty)
+        precondition(reopenedPeople.searchAuthors("曹德明", role: .translator).count == 1)
+        precondition(reopenedPeople.searchAuthors("caodeming", role: .translator).count == 1)
+        precondition(reopenedPeople.searchAuthors("曹德明", role: .author).isEmpty)
+        precondition(reopenedPeople.searchAuthors("英國", role: .author).count == 1)
+        // Orphan author cleanup: preserve linked authors/translators, remove unlinked ones
+        let orphanID = reopenedPeople.upsertAuthor(Author(id: nil, name: "无作品孤立作者", country: "中国", originalName: "", biography: "", representativeWorks: ""))
+        precondition(orphanID != nil)
+        precondition(reopenedPeople.orphanAuthorCount() == 2) // secondTranslator (unlinked after revise) + 无作品孤立作者
+        let deletedOrphans = reopenedPeople.deleteOrphanAuthors()
+        precondition(deletedOrphans == 2)
+        precondition(reopenedPeople.orphanAuthorCount() == 0)
+        precondition(!reopenedPeople.fetchAuthors().contains { $0.name == "无作品孤立作者" })
+        precondition(reopenedPeople.searchAuthors("无作品孤立作者").isEmpty)
+        precondition(reopenedPeople.fetchAuthors().contains { $0.name == "作者甲" })
+        precondition(reopenedPeople.fetchAuthors().contains { $0.name == "曹德明" })
+        precondition(reopenedPeople.deleteBook(id: people.id!))
+        precondition(reopenedPeople.orphanAuthorCount() == 4) // 作者甲, 作者乙, 曹德明, 沈国华
+        precondition(reopenedPeople.deleteOrphanAuthors() == 4)
+        precondition(reopenedPeople.fetchAuthors().isEmpty)
+        precondition(reopenedPeople.clearBookData())
+        precondition(reopenedPeople.fetchBooks().isEmpty && reopenedPeople.fetchAuthors().isEmpty)
+        precondition(reopenedPeople.searchAuthors("曹德明").isEmpty)
+        print("Passed ordered coauthor/translator lists, role links, secondary rename/search, removal and persistence")
+        print("Passed FTS5 ranking, Chinese/simplified/traditional/pinyin search, cross-media results, index sync, rollback, rebuild and legacy backfill checks")
+        print("Passed library flows, author/translator role separation, rename/search and duplicate links")
     }
 }

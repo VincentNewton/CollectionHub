@@ -6,6 +6,235 @@ enum MediaType: String, CaseIterable, Codable {
     case music
 }
 
+enum ReadingStatus: String, CaseIterable, Identifiable {
+    case unread = "未读", reading = "在读", read = "已读"
+    var id: String { rawValue }
+}
+
+enum AuthorCountry: String, CaseIterable, Identifiable {
+    case china = "中国"
+    case taiwan = "中国台湾"
+    case hongKong = "中国香港"
+    case macao = "中国澳门"
+    case unitedKingdom = "英国"
+    case unitedStates = "美国"
+    case france = "法国"
+    case germany = "德国"
+    case japan = "日本"
+    case northKorea = "朝鲜"
+    case russia = "俄罗斯"
+    case sovietUnion = "苏联"
+    case italy = "意大利"
+    case spain = "西班牙"
+    case portugal = "葡萄牙"
+    case canada = "加拿大"
+    case australia = "澳大利亚"
+    case austria = "奥地利"
+    case sweden = "瑞典"
+    case switzerland = "瑞士"
+    case norway = "挪威"
+    case denmark = "丹麦"
+    case finland = "芬兰"
+    case netherlands = "荷兰"
+    case belgium = "比利时"
+    case poland = "波兰"
+    case czechRepublic = "捷克"
+    case slovakia = "斯洛伐克"
+    case ireland = "爱尔兰"
+    case luxembourg = "卢森堡"
+    case romania = "罗马尼亚"
+    case bulgaria = "保加利亚"
+    case ukraine = "乌克兰"
+    case belarus = "白俄罗斯"
+    case lithuania = "立陶宛"
+    case latvia = "拉脱维亚"
+    case estonia = "爱沙尼亚"
+    case croatia = "克罗地亚"
+    case serbia = "塞尔维亚"
+    case slovenia = "斯洛文尼亚"
+    case bosnia = "波斯尼亚和黑塞哥维那"
+    case montenegro = "黑山"
+    case northMacedonia = "北马其顿"
+    case albania = "阿尔巴尼亚"
+    case india = "印度"
+    case southKorea = "韩国"
+    case israel = "以色列"
+    case greece = "希腊"
+    case iceland = "冰岛"
+    case hungary = "匈牙利"
+    case brazil = "巴西"
+    case argentina = "阿根廷"
+    case colombia = "哥伦比亚"
+    case mexico = "墨西哥"
+    case chile = "智利"
+    case southAfrica = "南非"
+    case newZealand = "新西兰"
+    case egypt = "埃及"
+    case turkey = "土耳其"
+    case iran = "伊朗"
+    case iraq = "伊拉克"
+    case saudiArabia = "沙特阿拉伯"
+    case unitedArabEmirates = "阿联酋"
+    case qatar = "卡塔尔"
+    case kuwait = "科威特"
+    case jordan = "约旦"
+    case lebanon = "黎巴嫩"
+    case syria = "叙利亚"
+    case yemen = "也门"
+    case oman = "阿曼"
+    case bahrain = "巴林"
+    case palestine = "巴勒斯坦"
+    case afghanistan = "阿富汗"
+    case pakistan = "巴基斯坦"
+    case bangladesh = "孟加拉国"
+    case sriLanka = "斯里兰卡"
+    case nepal = "尼泊尔"
+    case bhutan = "不丹"
+    case mongolia = "蒙古"
+    case kazakhstan = "哈萨克斯坦"
+    case uzbekistan = "乌兹别克斯坦"
+    case turkmenistan = "土库曼斯坦"
+    case kyrgyzstan = "吉尔吉斯斯坦"
+    case tajikistan = "塔吉克斯坦"
+    case georgia = "格鲁吉亚"
+    case armenia = "亚美尼亚"
+    case azerbaijan = "阿塞拜疆"
+    case indonesia = "印度尼西亚"
+    case malaysia = "马来西亚"
+    case singapore = "新加坡"
+    case thailand = "泰国"
+    case vietnam = "越南"
+    case philippines = "菲律宾"
+    case myanmar = "缅甸"
+    case cambodia = "柬埔寨"
+    case laos = "老挝"
+    case brunei = "文莱"
+    case timorLeste = "东帝汶"
+    case cuba = "古巴"
+    case jamaica = "牙买加"
+    case costaRica = "哥斯达黎加"
+    case panama = "巴拿马"
+    case guatemala = "危地马拉"
+    case dominicanRepublic = "多米尼加"
+    case peru = "秘鲁"
+    case venezuela = "委内瑞拉"
+    case ecuador = "厄瓜多尔"
+    case bolivia = "玻利维亚"
+    case uruguay = "乌拉圭"
+    case paraguay = "巴拉圭"
+    case nigeria = "尼日利亚"
+    case ethiopia = "埃塞俄比亚"
+    case kenya = "肯尼亚"
+    case tanzania = "坦桑尼亚"
+    case ghana = "加纳"
+    case morocco = "摩洛哥"
+    case algeria = "阿尔及利亚"
+    case tunisia = "突尼斯"
+    case libya = "利比亚"
+    case sudan = "苏丹"
+    case congo = "刚果（金）"
+    case senegal = "塞内加尔"
+    case uganda = "乌干达"
+    case zimbabwe = "津巴布韦"
+    case other = "其他"
+
+    var id: String { rawValue }
+}
+
+enum AuthorEra: String, CaseIterable, Identifiable {
+    case preQin = "先秦"
+    case springAutumn = "春秋"
+    case warringStates = "战国"
+    case qin = "秦"
+    case han = "汉"
+    case threeKingdoms = "三国"
+    case jin = "晋"
+    case southernNorthern = "南北朝"
+    case sui = "隋"
+    case tang = "唐"
+    case fiveDynasties = "五代十国"
+    case song = "宋"
+    case northernSong = "北宋"
+    case southernSong = "南宋"
+    case liao = "辽"
+    case jinDynasty = "金"
+    case yuan = "元"
+    case ming = "明"
+    case qing = "清"
+    case republic = "民国"
+    case earlyModern = "近代"
+    case modern = "现代"
+    case contemporary = "当代"
+    case classical = "古典时代"
+    case medieval = "中古时代"
+    case renaissance = "文艺复兴"
+    case ancient = "古代"
+    case modernContemporary = "近现代"
+    case other = "其他"
+
+    var id: String { rawValue }
+
+    static func options(for country: String) -> [AuthorEra] {
+        if [AuthorCountry.china.rawValue, AuthorCountry.taiwan.rawValue, AuthorCountry.hongKong.rawValue, AuthorCountry.macao.rawValue].contains(country) {
+            return [.preQin, .springAutumn, .warringStates, .qin, .han, .threeKingdoms, .jin, .southernNorthern, .sui, .tang, .fiveDynasties, .song, .northernSong, .southernSong, .liao, .jinDynasty, .yuan, .ming, .qing, .republic, .earlyModern, .modern, .contemporary]
+        }
+        if [AuthorCountry.japan.rawValue, AuthorCountry.southKorea.rawValue, AuthorCountry.northKorea.rawValue].contains(country) {
+            return [.ancient, .modernContemporary]
+        }
+        let historicalRegions: Set<String> = [
+            "英国", "法国", "德国", "意大利", "西班牙", "葡萄牙", "奥地利", "瑞典", "瑞士", "挪威", "丹麦", "芬兰", "荷兰", "比利时", "波兰", "捷克", "斯洛伐克", "爱尔兰", "卢森堡", "罗马尼亚", "保加利亚", "乌克兰", "白俄罗斯", "立陶宛", "拉脱维亚", "爱沙尼亚", "克罗地亚", "塞尔维亚", "斯洛文尼亚", "波斯尼亚和黑塞哥维那", "黑山", "北马其顿", "阿尔巴尼亚", "希腊", "冰岛", "匈牙利", "俄罗斯", "苏联", "埃及", "土耳其", "伊朗", "伊拉克", "以色列", "巴勒斯坦", "叙利亚", "黎巴嫩", "约旦", "沙特阿拉伯", "也门", "阿曼", "格鲁吉亚", "亚美尼亚", "阿塞拜疆"
+        ]
+        return historicalRegions.contains(country) ? [.classical, .medieval, .renaissance, .earlyModern, .modern, .contemporary] : []
+    }
+}
+
+struct BookCategoryDimension: Codable, Hashable, Identifiable, Sendable {
+    var id: String
+    var name: String
+    var parentID: String?
+    var level: Int
+}
+
+struct BookCategoryAssignment: Codable, Hashable, Identifiable, Sendable {
+    var majorID: String
+    var secondaryID: String
+    var tertiaryID: String
+    var isPrimary: Bool = false
+
+    var id: String { [majorID, secondaryID, tertiaryID].joined(separator: "\u{1F}") }
+
+    init(majorID: String, secondaryID: String = "", tertiaryID: String = "", isPrimary: Bool = false) {
+        self.majorID = majorID
+        self.secondaryID = secondaryID
+        self.tertiaryID = tertiaryID
+        self.isPrimary = isPrimary
+    }
+
+    func displayName(using dimensions: [String: BookCategoryDimension]) -> String {
+        [majorID, secondaryID, tertiaryID]
+            .compactMap { id in id.isEmpty ? nil : dimensions[id]?.name ?? id }
+            .joined(separator: " > ")
+    }
+
+    static func normalized(_ values: [BookCategoryAssignment]) -> [BookCategoryAssignment] {
+        var seen = Set<String>()
+        var result = values.compactMap { value -> BookCategoryAssignment? in
+            let item = BookCategoryAssignment(
+                majorID: value.majorID.trimmingCharacters(in: .whitespacesAndNewlines),
+                secondaryID: value.secondaryID.trimmingCharacters(in: .whitespacesAndNewlines),
+                tertiaryID: value.tertiaryID.trimmingCharacters(in: .whitespacesAndNewlines),
+                isPrimary: value.isPrimary
+            )
+            guard !item.majorID.isEmpty, seen.insert(item.id).inserted else { return nil }
+            return item
+        }
+        guard !result.isEmpty else { return [] }
+        let primaryIndex = result.firstIndex(where: { $0.isPrimary }) ?? 0
+        for index in result.indices { result[index].isPrimary = index == primaryIndex }
+        return result
+    }
+}
+
 struct Book: Identifiable, Hashable {
     var id: Int64?
     var isbn: String
@@ -20,20 +249,33 @@ struct Book: Identifiable, Hashable {
     var publishDate: String
     var publicationDate: String
     var summary: String
-    var authorBio: String
     var tags: [String]
+    var categories: [BookCategoryAssignment] = []
+
+    var primaryCategory: BookCategoryAssignment? { categories.first(where: \.isPrimary) ?? categories.first }
 
     var authorID: Int64? = nil
     var translatorID: Int64? = nil
-    var authorCountry: String = ""
-    var authorEra: String = ""
+    var readingStatus: ReadingStatus = .unread
 
     var identifier: String { isbn }
+
+    init(id: Int64? = nil, isbn: String, title: String, detailURL: String, coverImageURL: String,
+         author: String, translator: String, publisher: String, price: String, pageCount: String,
+         publishDate: String, publicationDate: String, summary: String, tags: [String] = [],
+         categories: [BookCategoryAssignment] = [], authorID: Int64? = nil,
+         translatorID: Int64? = nil, readingStatus: ReadingStatus = .unread) {
+        self.id = id; self.isbn = isbn; self.title = title; self.detailURL = detailURL
+        self.coverImageURL = coverImageURL; self.author = author; self.translator = translator
+        self.publisher = publisher; self.price = price; self.pageCount = pageCount
+        self.publishDate = publishDate; self.publicationDate = publicationDate; self.summary = summary
+        self.tags = tags; self.authorID = authorID; self.translatorID = translatorID; self.readingStatus = readingStatus
+        self.categories = BookCategoryAssignment.normalized(categories)
+    }
 }
 
 enum BookSearchSource: String, Codable {
     case douban
-    case openLiberary
 }
 
 struct BookSearchCandidate: Identifiable, Hashable {
@@ -73,6 +315,13 @@ struct Author: Identifiable, Hashable {
     var biography: String
     var representativeWorks: String
     var era: String = ""
+
+    /// Canonical identity key. Chinese display name is unique in local storage.
+    var canonicalName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var searchableNames: String {
+        [name, originalName].filter { !$0.isEmpty }.joined(separator: " ")
+    }
 }
 
 struct AuthorWorkMap: Identifiable, Hashable {
@@ -174,7 +423,7 @@ struct AuthorIdentity {
 
 extension Book {
     static func empty(isbn: String = "") -> Book {
-        Book(id: nil, isbn: isbn, title: "", detailURL: "", coverImageURL: "", author: "", translator: "", publisher: "", price: "", pageCount: "", publishDate: "", publicationDate: "", summary: "", authorBio: "", tags: [])
+        Book(id: nil, isbn: isbn, title: "", detailURL: "", coverImageURL: "", author: "", translator: "", publisher: "", price: "", pageCount: "", publishDate: "", publicationDate: "", summary: "")
     }
 }
 
@@ -185,14 +434,64 @@ enum BookContributionRole: String, CaseIterable, Identifiable {
     var personTitle: String { self == .author ? "作者" : "译者" }
 }
 
+enum AlphabeticalSortKey {
+    private static let lock = NSLock()
+    private static var cache: [String: String] = [:]
+
+    static func key(for value: String) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "" }
+        lock.lock()
+        if let cached = cache[trimmed] {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+
+        let result: String
+        if trimmed.utf8.allSatisfy({ $0 < 128 }) {
+            result = trimmed.lowercased()
+        } else {
+            let latin = trimmed.applyingTransform(.toLatin, reverse: false) ?? trimmed
+            result = latin.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+        }
+
+        lock.lock()
+        if cache.count > 10_000 { cache.removeAll(keepingCapacity: true) }
+        cache[trimmed] = result
+        lock.unlock()
+        return result
+    }
+}
+
 struct AuthorLibraryEntry: Identifiable {
     var author: Author
     var works: [Book]
     var translations: [Book]
-    var books: [Book] {
-        var seen: Set<String> = []
-        return (works + translations).filter { seen.insert($0.id.map(String.init) ?? $0.isbn).inserted }
+    let books: [Book]
+    let sortKey: String
+    let initial: String
+
+    init(author: Author, works: [Book], translations: [Book]) {
+        self.author = author
+        self.works = works
+        self.translations = translations
+        if translations.isEmpty {
+            self.books = works.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        } else if works.isEmpty {
+            self.books = translations.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        } else {
+            var seen: Set<String> = []
+            self.books = (works + translations)
+                .filter { seen.insert($0.id.map(String.init) ?? $0.isbn).inserted }
+                .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        }
+        let source = author.originalName.isEmpty ? author.name : author.originalName
+        let key = AlphabeticalSortKey.key(for: source)
+        self.sortKey = key
+        self.initial = key.first.map { String($0).uppercased() } ?? ""
     }
+
     var id: String { author.id.map(String.init) ?? author.name }
 }
 
@@ -234,6 +533,53 @@ enum BookISBN {
 
 protocol BookSearching {
     func searchBook(byISBN isbn: String) async throws -> Book?
-    func searchBooksFuzzy(query: String, limit: Int) async throws -> [BookSearchCandidate]
+    func searchBooksPage(query: String, cursor: BookSearchCursor?) async throws -> BookSearchPage
     func fetchBookDetail(for candidate: BookSearchCandidate) async throws -> Book
+}
+
+// Search stored textual content, including summaries and personal organization metadata.
+extension Book {
+    var searchableText: String {
+        [title, isbn, author, translator, publisher, price, pageCount, publishDate,
+         publicationDate, summary,
+         readingStatus.rawValue].joined(separator: " ")
+    }
+}
+extension Magazine {
+    var searchableText: String { [name, serialNumber, edition, summary].joined(separator: " ") }
+}
+extension MusicRecord {
+    var searchableText: String { [title, creator, works.joined(separator: " "), medium, uniqueCode, ispfRoute].joined(separator: " ") }
+}
+
+struct BookSearchCursor: Equatable {
+    let start: Int
+    let usesFallback: Bool
+}
+
+struct BookSearchPage {
+    var candidates: [BookSearchCandidate]
+    var nextCursor: BookSearchCursor?
+}
+
+/// Slash/semicolon-separated imports become ordered names; middle dots and spaces
+/// remain part of a person's name.
+enum ContributorNames {
+    static func parse(_ text: String) -> [String] {
+        var seen: Set<String> = []
+        return text.components(separatedBy: CharacterSet(charactersIn: "/／、;；\n"))
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
+}
+
+extension Book {
+    var authorNames: [String] {
+        get { ContributorNames.parse(author) }
+        set { author = newValue.joined(separator: " / ") }
+    }
+    var translatorNames: [String] {
+        get { ContributorNames.parse(translator) }
+        set { translator = newValue.joined(separator: " / ") }
+    }
 }

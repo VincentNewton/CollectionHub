@@ -11,6 +11,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.collectionhub
+        DEVELOPMENT_TEAM: U536VD94MA
+        CODE_SIGN_STYLE: Automatic
         INFOPLIST_FILE: CollectionHubApp/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_KEY_CFBundleDisplayName: CollectionHub

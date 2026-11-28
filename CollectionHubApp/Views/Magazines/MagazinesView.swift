@@ -9,11 +9,6 @@ struct MagazinesView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    CollectionHeading(title: "收藏每一期灵感", subtitle: "\(vm.items.count) 期收藏 · 从创刊号到新一期，留下值得翻阅的故事。", symbol: "newspaper")
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 12, trailing: 4))
-                }
                 if vm.items.isEmpty {
                     LibraryEmptyState(title: "杂志架还是空的", message: "点击右上角 +，添加你的收藏。", symbol: "newspaper")
                         .listRowBackground(Color.clear).listRowSeparator(.hidden)
@@ -42,13 +37,14 @@ struct MagazinesView: View {
                 }
                 .onDelete(perform: vm.delete)
             }
-            .searchable(text: $vm.query, prompt: "杂志名称 / 编号 / 版别")
             .onChange(of: vm.query) { _, _ in vm.load() }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .background(LibraryStyle.background)
             .navigationTitle("杂志架")
             .toolbar {
+                ToolbarSearchBarItem(text: $vm.query, prompt: "搜索杂志")
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {
@@ -57,8 +53,7 @@ struct MagazinesView: View {
                         } label: { Label("手动添加", systemImage: "square.and.pencil") }
                         Button { showImport = true } label: { Label("编号／扫码导入", systemImage: "barcode.viewfinder") }
                     } label: {
-                        Image(systemName: "plus").font(.headline).frame(width: 38, height: 38)
-                            .background(LibraryStyle.accent.opacity(0.10), in: Circle())
+                        Image(systemName: "plus")
                     }
                     .accessibilityLabel("添加收藏")
                 }

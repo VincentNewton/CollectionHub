@@ -13,31 +13,41 @@
 		49CD6BBCE34AF9AA4E07BF5B /* AuthorsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60B590B68ADCD17936B01E0 /* AuthorsView.swift */; };
 		598C6B73DB4055CD9E2D0237 /* CodeScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 171076B7931B610CF355E4AD /* CodeScannerView.swift */; };
 		5B3840EFC92CB0413ADC6B02 /* BooksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB0897FDA2CD5B2DDADCCF4 /* BooksView.swift */; };
-		667B8029A00C7B3D3F2FEFA2 /* DoubanAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8FBE90299CFAD9CD4425B51 /* DoubanAuthManager.swift */; };
+		62FEED05B2469C1FF53D6DD9 /* CategoryDimensionEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C567D5402E3B0B8EA2BE9958 /* CategoryDimensionEditor.swift */; };
 		8CDBBF1F63792432F69B1C2C /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CAF0AC25E366CB656EF89B6 /* RootTabView.swift */; };
 		8DF2DF13AB0E38B00B46D8B5 /* SearchNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C89006680A51A025C655CD5 /* SearchNormalizer.swift */; };
+		8FD9B654E40D9A04BE32109A /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = C030B8B0A3F852181AFDB4FD /* Localizable.strings */; };
+		A0FFC24FCB7341878FCFD7AC /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0DACA586577161BA043AD8A7 /* InfoPlist.strings */; };
 		A2349ACBD8D72FF2CAFF8405 /* CollectionViewModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A53E79F3AF1BBCA7FD480EE5 /* CollectionViewModels.swift */; };
-		A9032BC3DC2A55DE540A3972 /* DoubanLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A303056C2DF8597AF644DF5 /* DoubanLoginView.swift */; };
 		C63E2F65756450A5645F9056 /* RemoteSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9893E1719987378E362EA606 /* RemoteSearchService.swift */; };
 		D9208BDDF037A0B14A298C0A /* MagazinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 242BED14CAD9E72119171467 /* MagazinesView.swift */; };
+		DBEA64414052C3CB54049C19 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D46DA8450FAD6BFDB9AA89B /* AppLanguage.swift */; };
+		DE77E811ED8BB81FF11205CE /* CollectionArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5C6A61E4F36568FFAEFA68B /* CollectionArchive.swift */; };
 		E83237A60DA3AD5A1F354E51 /* CollectionHubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF465595A0840F6FCB81D2A /* CollectionHubApp.swift */; };
+		E8BF612807063F45826BF7CC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7B899BB7FDF4FA32F8C7176B /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		171076B7931B610CF355E4AD /* CodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeScannerView.swift; sourceTree = "<group>"; };
 		242BED14CAD9E72119171467 /* MagazinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagazinesView.swift; sourceTree = "<group>"; };
-		4A303056C2DF8597AF644DF5 /* DoubanLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoubanLoginView.swift; sourceTree = "<group>"; };
+		252AE07966AE1E6460070871 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		4C89006680A51A025C655CD5 /* SearchNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchNormalizer.swift; sourceTree = "<group>"; };
 		5680BE241862A91D8A07D6ED /* DatabaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseManager.swift; sourceTree = "<group>"; };
 		5CAF0AC25E366CB656EF89B6 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
 		6DB0897FDA2CD5B2DDADCCF4 /* BooksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BooksView.swift; sourceTree = "<group>"; };
+		737458F66070C0A6EEFED2DD /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		7B899BB7FDF4FA32F8C7176B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7DBB325647F3751FCA1D4D46 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		7E50871E771B94EA5CB68014 /* MusicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicView.swift; sourceTree = "<group>"; };
+		8143CF126644D10C5EEE0EE0 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		9893E1719987378E362EA606 /* RemoteSearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSearchService.swift; sourceTree = "<group>"; };
+		9D46DA8450FAD6BFDB9AA89B /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		A53E79F3AF1BBCA7FD480EE5 /* CollectionViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionViewModels.swift; sourceTree = "<group>"; };
-		B2C67C17BD69CA30F6EF1613 /* CollectionHub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CollectionHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		B8FBE90299CFAD9CD4425B51 /* DoubanAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoubanAuthManager.swift; sourceTree = "<group>"; };
+		B2C67C17BD69CA30F6EF1613 /* CollectionHub.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CollectionHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C567D5402E3B0B8EA2BE9958 /* CategoryDimensionEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryDimensionEditor.swift; sourceTree = "<group>"; };
 		C60B590B68ADCD17936B01E0 /* AuthorsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorsView.swift; sourceTree = "<group>"; };
 		CFF465595A0840F6FCB81D2A /* CollectionHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionHubApp.swift; sourceTree = "<group>"; };
+		D5C6A61E4F36568FFAEFA68B /* CollectionArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionArchive.swift; sourceTree = "<group>"; };
 		DFD532A285275D5B131FE9EB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		E36809E3CEA46910153EBDE8 /* Entities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entities.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -66,17 +76,28 @@
 				084CC898A39CF887233DBC99 /* Books */,
 				AB22B2BF9E570194E06D388B /* Magazines */,
 				2D408959D001B2EE40B14E9F /* Music */,
-				749D5BF089DB44B147E6B5A0 /* Shared */,
+				4A68848CE4E96E0769B1417B /* Settings */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		4A68848CE4E96E0769B1417B /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				C567D5402E3B0B8EA2BE9958 /* CategoryDimensionEditor.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		580C57968B45A8564D1479D0 /* CollectionHubApp */ = {
 			isa = PBXGroup;
 			children = (
+				7B899BB7FDF4FA32F8C7176B /* Assets.xcassets */,
 				DFD532A285275D5B131FE9EB /* Info.plist */,
 				6577C7F3F8C089E7DCBF1134 /* App */,
 				BB6DB077BCF2B83EB60C52C8 /* Data */,
+				0DACA586577161BA043AD8A7 /* InfoPlist.strings */,
+				C030B8B0A3F852181AFDB4FD /* Localizable.strings */,
 				7122694F77C8D2332D71A38C /* Models */,
 				8BE78C6027F4CD955AE5C66C /* Services */,
 				F243BB12E9F51B5671293EB4 /* ViewModels */,
@@ -105,24 +126,16 @@
 		7122694F77C8D2332D71A38C /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				9D46DA8450FAD6BFDB9AA89B /* AppLanguage.swift */,
 				E36809E3CEA46910153EBDE8 /* Entities.swift */,
 			);
 			path = Models;
-			sourceTree = "<group>";
-		};
-		749D5BF089DB44B147E6B5A0 /* Shared */ = {
-			isa = PBXGroup;
-			children = (
-				4A303056C2DF8597AF644DF5 /* DoubanLoginView.swift */,
-			);
-			path = Shared;
 			sourceTree = "<group>";
 		};
 		8BE78C6027F4CD955AE5C66C /* Services */ = {
 			isa = PBXGroup;
 			children = (
 				171076B7931B610CF355E4AD /* CodeScannerView.swift */,
-				B8FBE90299CFAD9CD4425B51 /* DoubanAuthManager.swift */,
 				9893E1719987378E362EA606 /* RemoteSearchService.swift */,
 			);
 			path = Services;
@@ -147,6 +160,7 @@
 		BB6DB077BCF2B83EB60C52C8 /* Data */ = {
 			isa = PBXGroup;
 			children = (
+				D5C6A61E4F36568FFAEFA68B /* CollectionArchive.swift */,
 				5680BE241862A91D8A07D6ED /* DatabaseManager.swift */,
 				4C89006680A51A025C655CD5 /* SearchNormalizer.swift */,
 			);
@@ -177,6 +191,7 @@
 			buildConfigurationList = B5F42C90A60BF7BB0815CCA5 /* Build configuration list for PBXNativeTarget "CollectionHub" */;
 			buildPhases = (
 				BE2CDF6513E9E1B00A8341AD /* Sources */,
+				87F91BBB1B8CF3CD195A2B08 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -197,6 +212,12 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					89BB884AD0643BAE49159F9C = {
+						DevelopmentTeam = U536VD94MA;
+						ProvisioningStyle = Automatic;
+					};
+				};
 			};
 			buildConfigurationList = 2C5675CAE46B5F8794DB77DA /* Build configuration list for PBXProject "CollectionHub" */;
 			developmentRegion = en;
@@ -204,6 +225,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
 			);
 			mainGroup = 66DAD912257EEC0835F118AE;
 			minimizedProjectReferenceProxies = 1;
@@ -217,19 +239,33 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		87F91BBB1B8CF3CD195A2B08 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E8BF612807063F45826BF7CC /* Assets.xcassets in Resources */,
+				A0FFC24FCB7341878FCFD7AC /* InfoPlist.strings in Resources */,
+				8FD9B654E40D9A04BE32109A /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		BE2CDF6513E9E1B00A8341AD /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DBEA64414052C3CB54049C19 /* AppLanguage.swift in Sources */,
 				49CD6BBCE34AF9AA4E07BF5B /* AuthorsView.swift in Sources */,
 				5B3840EFC92CB0413ADC6B02 /* BooksView.swift in Sources */,
+				62FEED05B2469C1FF53D6DD9 /* CategoryDimensionEditor.swift in Sources */,
 				598C6B73DB4055CD9E2D0237 /* CodeScannerView.swift in Sources */,
+				DE77E811ED8BB81FF11205CE /* CollectionArchive.swift in Sources */,
 				E83237A60DA3AD5A1F354E51 /* CollectionHubApp.swift in Sources */,
 				A2349ACBD8D72FF2CAFF8405 /* CollectionViewModels.swift in Sources */,
 				3052C7735C87AF321C2A6BB9 /* DatabaseManager.swift in Sources */,
-				667B8029A00C7B3D3F2FEFA2 /* DoubanAuthManager.swift in Sources */,
-				A9032BC3DC2A55DE540A3972 /* DoubanLoginView.swift in Sources */,
 				3D075CBCCAE106CA6B2F75A9 /* Entities.swift in Sources */,
 				D9208BDDF037A0B14A298C0A /* MagazinesView.swift in Sources */,
 				30BFB9C819291AE5876F4394 /* MusicView.swift in Sources */,
@@ -240,6 +276,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		0DACA586577161BA043AD8A7 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				737458F66070C0A6EEFED2DD /* en */,
+				7DBB325647F3751FCA1D4D46 /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		C030B8B0A3F852181AFDB4FD /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				252AE07966AE1E6460070871 /* en */,
+				8143CF126644D10C5EEE0EE0 /* zh-Hans */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		80C2E17521582A8D4FB431EF /* Debug */ = {
@@ -309,6 +366,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = U536VD94MA;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CollectionHubApp/Info.plist;
@@ -330,6 +388,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = U536VD94MA;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CollectionHubApp/Info.plist;
